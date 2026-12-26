@@ -6,8 +6,8 @@ Date: 2026-12-26 (Asia/Shanghai)
 
 - Windows, Node.js 24.19.0
 - DSH Desktop/Web **0.3.0-rc.5** (Chromium 159)
-- Isolated DSH Web profile: `dsh-task-monitor-test` (linked local package; installed with the official `dsh plugin --profile … add …` path)
-- The main `desktop` profile was not modified during verification.
+- Isolated DSH Web test profile (linked local package; installed with the official `dsh plugin --profile … add …` path)
+- The daily `desktop` profile was not modified during the isolated-install verification phase.
 
 ## Automated checks
 
@@ -30,15 +30,15 @@ Performed in the isolated profile with the real DSH GUI and real running session
 6. **Automatic disappearance**: after both sessions finished, both task rows were removed and the page returned to **当前没有正在执行的任务**; the header button returned to **打开任务监视**. The same behavior was observed with a single session.
 7. **Click to jump**: clicking a running session row selected that conversation and the monitor tab remained open in the target session. Switching back through the left sidebar while the task ran opened/revealed the monitor page in the other session as well.
 8. **Locale**: switching DSH between Chinese and English updated the UI copy, live status text, guide title, and tab label (short label **监视** / **Tasks**). Chinese was restored afterwards.
-9. **One-click installer**: `install.ps1 -Profile dsh-task-monitor-test` exited 0, both through the DSH environment variables and through auto-detection of `D:\DeepSeekHarnessDesktop` with the DSH variables removed.
+9. **One-click installer**: the installer exited 0 for the test profile both through the DSH environment variables and through auto-detection of a standard Windows desktop install path with the DSH variables removed.
 10. **UX review**: an independent UX review found four items (tab-chip clipping, missing polite live announcement, sub-session name omission in the row label, and the first-open caveat being too low in the README). All four were addressed, and the screenshots in `docs/` were retaken with the shortened tab label.
 
 ## Desktop profile installation (follow-up, user-requested)
 
 The user explicitly asked for the plugin to be installed into the `desktop` profile on the same day. Results:
 
-- The plain `dsh` CLI rejected direct management of the reserved `desktop` profile, and an initial in-app `plugin_manager` install could not run because the extracted primary runtime folder on this machine was empty (its bundled pnpm path was missing). No application files were modified to work around that.
-- Installation was completed through the official desktop-enabled `runCli` management path (`manageDesktopProfile: true`) using the locally installed pnpm 11.22.0. `install.ps1` was updated to use the healthy Desktop CLI when its runtime is present and this same official fallback when it is not; rerunning `install.ps1 -Profile desktop` then exited 0.
+- The plain `dsh` CLI rejected direct management of the reserved `desktop` profile, and an initial in-app `plugin_manager` install could not run because the extracted primary runtime folder in the test environment was empty (its bundled pnpm path was missing). No application files were modified to work around that.
+- Installation was completed through the official desktop-enabled `runCli` management path (`manageDesktopProfile: true`) using an already-installed pnpm 11.x. `install.ps1` was updated to use the healthy Desktop CLI when its runtime is present and this same official fallback when it is not; rerunning the installer for the desktop profile then exited 0.
 - The desktop profile's `package.json` now contains the `dsh-task-monitor` dependency and bundle entry; existing dependencies and bundle order remain intact.
 - `plugin_manager list_plugins` reports `include:dsh-task-monitor` with `enabled: true` and `fiberPhase: active`, and the live client slot `conversation.session.header.actions` contains an active occupant with id `dsh-task-monitor`. Existing desktop plugins remained active.
 - A full desktop app restart was not performed from inside this session. The installation was hot-applied and confirmed through runtime inspection; a restart is still the normal reliable way to finish and should be done before treating the Desktop UI check as complete in a fresh process.
@@ -52,3 +52,9 @@ The user explicitly asked for the plugin to be installed into the `desktop` prof
 - Live scrolling with more rows than fit on screen; the window calculation and DOM bound are covered by the 10,000-row unit tests.
 
 Verification sessions created in the shared DSH home were archived after testing so they do not remain in the active conversation list.
+
+## Public data hygiene
+
+- Repository files contain no access tokens, browser cookies, account identifiers, private conversation text, or machine-specific user paths.
+- Screenshots are cropped to the plugin panel and show only a generic workspace label and synthetic UI-test session titles. Browser chrome, account menus, chat content, and unrelated workspaces are excluded.
+- Verification notes use generic product/profile names; the README examples use environment variables or platform placeholders rather than a specific user directory.

@@ -58,13 +58,13 @@
    安装到其他 profile：加 `-Profile web`（或 `-Profile <名称>`）。如果脚本报告找不到 DSH，可显式传入桌面版可执行文件：
 
    ```powershell
-   .\install.cmd -DshExe "D:\DeepSeekHarnessDesktop\DeepSeek Harness.exe" -Profile desktop
+   .\install.cmd -DshExe "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe" -Profile desktop
    ```
 
 PowerShell 安装脚本会：
 
 - 优先使用环境变量 `DSH_PROFILE`；否则在 `desktop` profile 存在时选 `desktop`，再否则选 `web`；
-- 依次在 `PATH` 中的 `dsh`、当前 DSH 环境变量、常见安装位置（包括 `D:\DeepSeekHarnessDesktop`）中寻找 DSH 入口；
+- 依次在 `PATH` 中的 `dsh`、当前 DSH 环境变量、常见安装位置（如每用户 Programs 目录与常见桌面安装目录）中寻找 DSH 入口；
 - 对保留的 `desktop` profile，走 DSH Desktop 自己的保留 profile 管理入口（优先使用已展开 runtime 的 Desktop 专用 CLI；runtime 未展开时，使用同一个官方桌面版 `runCli` 并调用系统中已安装的 pnpm）。其他 profile 执行 `dsh plugin --profile <profile> add <本目录>`；
 - 检查该 profile 的 `dsh.profile.bundles` 中是否已启用 `dsh-task-monitor`；
 - 不会替你重启 DSH。安装完成后请完全退出并重新打开 DeepSeek Harness Desktop（注意托盘进程），或重新加载对应的 Web/CLI profile 界面。

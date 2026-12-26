@@ -58,13 +58,13 @@ Clone or download this repository, then use the installer for your platform. The
    Target another profile with `-Profile web` (or `-Profile <name>`). If PowerShell reports that it cannot find DSH, pass the desktop executable explicitly:
 
    ```powershell
-   .\install.cmd -DshExe "D:\DeepSeekHarnessDesktop\DeepSeek Harness.exe" -Profile desktop
+   .\install.cmd -DshExe "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe" -Profile desktop
    ```
 
 The PowerShell installer:
 
 - reads `DSH_PROFILE` when it is set, otherwise chooses `desktop` if that profile exists, otherwise `web`;
-- finds `dsh` on `PATH`, the current DSH environment variables, or a DeepSeek Harness installation in the standard locations (including `D:\DeepSeekHarnessDesktop`);
+- finds `dsh` on `PATH`, the current DSH environment variables, or a DeepSeek Harness installation in the standard locations (such as the per-user Programs folder and common desktop install folders);
 - manages the reserved `desktop` profile through DSH Desktop's own reserved-profile CLI path (its extracted-runtime CLI when available, otherwise the same official desktop-enabled `runCli` with an installed pnpm). For other profiles it runs `dsh plugin --profile <profile> add <this directory>`;
 - verifies that `dsh-task-monitor` is enabled in the profile's `dsh.profile.bundles`;
 - never restarts DSH for you. Fully quit and reopen DeepSeek Harness Desktop (including its tray process), or reload the Web/CLI profile after installation.
