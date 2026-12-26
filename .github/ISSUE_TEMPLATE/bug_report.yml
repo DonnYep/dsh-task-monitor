@@ -1,0 +1,71 @@
+name: Bug report
+description: Report something in dsh-task-monitor that does not work as described
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Remove access tokens, account details, private session contents, and unrelated workspace names from logs and screenshots.
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version
+      description: Shown in the title bar or under Settings → General → Version and updates.
+      placeholder: "0.3.0-rc.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - DeepSeek Harness Desktop (Windows)
+        - DSH Web (local)
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: dsh-task-monitor version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Start ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant logs or screenshots
+      description: Optional. Redact tokens, account data, and unrelated sessions.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: I removed secrets and unrelated private content from this report.
+          required: true

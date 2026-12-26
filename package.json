@@ -1,0 +1,82 @@
+{
+  "name": "dsh-task-monitor",
+  "version": "1.0.0",
+  "description": "A live, resizable, virtualized task monitor for the DeepSeek Harness right sidebar",
+  "license": "MIT",
+  "author": {
+    "name": "DonnYep",
+    "url": "https://github.com/DonnYep"
+  },
+  "homepage": "https://github.com/DonnYep/dsh-task-monitor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DonnYep/dsh-task-monitor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DonnYep/dsh-task-monitor/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "task-monitor",
+    "sidebar",
+    "virtual-list",
+    "session-monitor"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "install.cmd",
+    "install.ps1",
+    "install.sh"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "check": "npm run validate && npm test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

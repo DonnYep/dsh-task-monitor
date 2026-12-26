@@ -1,0 +1,6 @@
+# Bundle patch for dsh-task-monitor. `dsh plugin --profile <name> add ...`
+# adds the package to the profile and composes this row into that profile.
+- insert:
+    - id: dsh-task-monitor
+      name: dsh-task-monitor
+      config: {}

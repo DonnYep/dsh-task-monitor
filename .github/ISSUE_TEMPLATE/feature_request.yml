@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a focused improvement to dsh-task-monitor
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful change. If it affects the right-sidebar surface or DSH compatibility, mention that.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version
+      placeholder: "0.3.0-rc.5"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: This request stays within DSH's public right-sidebar and Session/Workspace APIs.
+          required: true
