@@ -65,7 +65,7 @@ The PowerShell installer:
 
 - reads `DSH_PROFILE` when it is set, otherwise chooses `desktop` if that profile exists, otherwise `web`;
 - finds `dsh` on `PATH`, the current DSH environment variables, or a DeepSeek Harness installation in the standard locations (including `D:\DeepSeekHarnessDesktop`);
-- runs the equivalent of `dsh plugin --profile <profile> add <this directory>` via the official DSH CLI, using Electron's Node mode when only the desktop app is installed;
+- manages the reserved `desktop` profile through DSH Desktop's own reserved-profile CLI path (its extracted-runtime CLI when available, otherwise the same official desktop-enabled `runCli` with an installed pnpm). For other profiles it runs `dsh plugin --profile <profile> add <this directory>`;
 - verifies that `dsh-task-monitor` is enabled in the profile's `dsh.profile.bundles`;
 - never restarts DSH for you. Fully quit and reopen DeepSeek Harness Desktop (including its tray process), or reload the Web/CLI profile after installation.
 
@@ -75,18 +75,22 @@ The PowerShell installer:
 
 ```bash
 chmod +x install.sh
-./install.sh            # desktop if present, otherwise web; or ./install.sh <profile>
+./install.sh            # web profile; or ./install.sh <profile>
 ```
 
-The shell installer requires `dsh` on `PATH`; if you use the desktop app only, use its plugin manager (below).
+The shell installer requires `dsh` on `PATH` and manages non-desktop profiles such as `web`. DSH reserves the `desktop` profile for the Desktop application: on Windows use `install.cmd`; on macOS/Linux open DSH Desktop → **Plugins → Add plugin** and choose this project directory.
 
 **What the installer does to your machine**
 
-It adds the package as a linked local dependency in `$DSH_HOME/profiles/<profile>` and adds `dsh-task-monitor` to that profile's bundle list. It does not modify other profiles, the DSH installation, or global npm state. Keep this project directory at its present path if you install by link; reinstalling from a moved copy is enough to repair the link. Remove it with:
+It adds the package as a linked local dependency in `$DSH_HOME/profiles/<profile>` and adds `dsh-task-monitor` to that profile's bundle list. It does not modify other profiles, the DSH installation, or global npm state. Keep this project directory at its present path if you install by link; reinstalling from a moved copy is enough to repair the link. Remove it from a regular profile with:
 
 ```bash
 dsh plugin --profile <profile> remove dsh-task-monitor
 ```
+
+For the reserved `desktop` profile, remove **任务监视** from DSH's **Plugins** page.
+
+> **Desktop profile note.** In DSH 0.3.0-rc.5 the plain `dsh` CLI refuses to manage the reserved `desktop` profile directly. Use the Windows one-click installer or DSH Desktop's **Plugins → Add plugin** page for Desktop. The npm and release-tarball commands below are for ordinary profiles such as `web`.
 
 ### From npm (after the package is published)
 

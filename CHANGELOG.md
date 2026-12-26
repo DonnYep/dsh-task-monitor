@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Header monitor button with a live running-count badge, right-sidebar guide entry, localized tab title, empty state, and inline navigation error.
 - Complete English and Simplified Chinese UI and plugin metadata, original SVG icon, and real light-theme previews.
 - Automatic one-click installers for Windows (PowerShell + Electron-aware CLI discovery) and macOS/Linux, plus npm package metadata and GitHub release tarball workflow.
+- Windows installer support for DSH Desktop's reserved `desktop` profile, including the Desktop CLI path and an official-CLI fallback that uses an installed pnpm when the extracted runtime folder is absent.
 - Node test suite, artifact validator, CI workflow, release workflow, issue templates, contribution guide, and security policy.
 
 [1.0.0]: https://github.com/DonnYep/dsh-task-monitor/releases/tag/v1.0.0

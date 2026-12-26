@@ -6,15 +6,25 @@ DSH_HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
 PROFILE="${1:-${DSH_PROFILE:-}}"
 
 if [[ -z "$PROFILE" ]]; then
-  if [[ -f "$DSH_HOME_DIR/profiles/desktop/package.json" ]]; then
-    PROFILE="desktop"
-  elif [[ -f "$DSH_HOME_DIR/profiles/web/package.json" ]]; then
+  if [[ -f "$DSH_HOME_DIR/profiles/web/package.json" ]]; then
     PROFILE="web"
+  elif [[ -f "$DSH_HOME_DIR/profiles/desktop/package.json" ]]; then
+    echo "DSH reserves the 'desktop' profile for the Desktop application's own plugin manager." >&2
+    echo "Use the DSH Desktop Plugins page (Add plugin -> local directory) instead:" >&2
+    echo "  $ROOT" >&2
+    exit 1
   fi
 fi
 
 if [[ -z "$PROFILE" ]]; then
   echo "No DSH profile found. Start DSH once, or pass a profile: ./install.sh <profile>" >&2
+  exit 1
+fi
+
+if [[ "$PROFILE" == "desktop" ]]; then
+  echo "DSH reserves the 'desktop' profile for the Desktop application's own plugin manager." >&2
+  echo "On Windows, run install.cmd (or install.ps1 -Profile desktop). Otherwise open DSH Desktop -> Plugins -> Add plugin and choose:" >&2
+  echo "  $ROOT" >&2
   exit 1
 fi
 
@@ -43,4 +53,4 @@ if ! grep -q '"dsh-task-monitor"' "$DSH_HOME_DIR/profiles/$PROFILE/package.json"
   exit 1
 fi
 
-echo "Installed. Reload the DSH UI (or fully restart DSH Desktop including its tray process)."
+echo "Installed. Reload the DSH UI for profile '$PROFILE'."

@@ -65,7 +65,7 @@ PowerShell 安装脚本会：
 
 - 优先使用环境变量 `DSH_PROFILE`；否则在 `desktop` profile 存在时选 `desktop`，再否则选 `web`；
 - 依次在 `PATH` 中的 `dsh`、当前 DSH 环境变量、常见安装位置（包括 `D:\DeepSeekHarnessDesktop`）中寻找 DSH 入口；
-- 通过官方 DSH CLI 执行 `dsh plugin --profile <profile> add <本目录>`；只有桌面版时，通过 Electron 的 Node 模式运行同一 CLI；
+- 对保留的 `desktop` profile，走 DSH Desktop 自己的保留 profile 管理入口（优先使用已展开 runtime 的 Desktop 专用 CLI；runtime 未展开时，使用同一个官方桌面版 `runCli` 并调用系统中已安装的 pnpm）。其他 profile 执行 `dsh plugin --profile <profile> add <本目录>`；
 - 检查该 profile 的 `dsh.profile.bundles` 中是否已启用 `dsh-task-monitor`；
 - 不会替你重启 DSH。安装完成后请完全退出并重新打开 DeepSeek Harness Desktop（注意托盘进程），或重新加载对应的 Web/CLI profile 界面。
 
@@ -75,18 +75,22 @@ PowerShell 安装脚本会：
 
 ```bash
 chmod +x install.sh
-./install.sh            # 有 desktop 用 desktop，否则 web；也可 ./install.sh <profile>
+./install.sh            # web profile；或 ./install.sh <profile>
 ```
 
-shell 脚本要求 `dsh` 在 `PATH` 中；只安装了桌面版时请使用下方「插件管理页」的方式。
+shell 脚本要求 `dsh` 在 `PATH` 中，只管理 `web` 等非桌面 profile。DSH 把 `desktop` profile 保留给桌面应用自己管理：Windows 请使用 `install.cmd`；macOS/Linux 请在 DSH Desktop 中打开 **插件 → 添加插件** 并选择本工程目录。
 
 **安装脚本对电脑做了什么**
 
-它把本工程目录作为本地链接依赖加入 `$DSH_HOME/profiles/<profile>`，并把 `dsh-task-monitor` 加入该 profile 的 bundle 列表。它不修改其他 profile、DSH 安装目录或全局 npm 状态。通过本地链接安装时，请保留本工程当前路径；如果移动了目录，从新位置重新安装一次即可重新链接。卸载：
+它把本工程目录作为本地链接依赖加入 `$DSH_HOME/profiles/<profile>`，并把 `dsh-task-monitor` 加入该 profile 的 bundle 列表。它不修改其他 profile、DSH 安装目录或全局 npm 状态。通过本地链接安装时，请保留本工程当前路径；如果移动了目录，从新位置重新安装一次即可重新链接。普通 profile 的卸载命令：
 
 ```bash
 dsh plugin --profile <profile> remove dsh-task-monitor
 ```
+
+对于保留的 `desktop` profile，请在 DSH 的 **插件** 页面卸载「任务监视」。
+
+> **Desktop profile 说明**：在 DSH 0.3.0-rc.5 中，普通 `dsh` CLI 会拒绝直接管理保留的 `desktop` profile。请使用 Windows 一键安装，或在 DSH Desktop 的 **插件 → 添加插件** 页面安装。下面的 npm 与 Release 压缩包命令适用于 `web` 等普通 profile。
 
 ### 从 npm 安装（发布之后）
 

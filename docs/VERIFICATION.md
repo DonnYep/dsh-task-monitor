@@ -33,10 +33,20 @@ Performed in the isolated profile with the real DSH GUI and real running session
 9. **One-click installer**: `install.ps1 -Profile dsh-task-monitor-test` exited 0, both through the DSH environment variables and through auto-detection of `D:\DeepSeekHarnessDesktop` with the DSH variables removed.
 10. **UX review**: an independent UX review found four items (tab-chip clipping, missing polite live announcement, sub-session name omission in the row label, and the first-open caveat being too low in the README). All four were addressed, and the screenshots in `docs/` were retaken with the shortened tab label.
 
+## Desktop profile installation (follow-up, user-requested)
+
+The user explicitly asked for the plugin to be installed into the `desktop` profile on the same day. Results:
+
+- The plain `dsh` CLI rejected direct management of the reserved `desktop` profile, and an initial in-app `plugin_manager` install could not run because the extracted primary runtime folder on this machine was empty (its bundled pnpm path was missing). No application files were modified to work around that.
+- Installation was completed through the official desktop-enabled `runCli` management path (`manageDesktopProfile: true`) using the locally installed pnpm 11.22.0. `install.ps1` was updated to use the healthy Desktop CLI when its runtime is present and this same official fallback when it is not; rerunning `install.ps1 -Profile desktop` then exited 0.
+- The desktop profile's `package.json` now contains the `dsh-task-monitor` dependency and bundle entry; existing dependencies and bundle order remain intact.
+- `plugin_manager list_plugins` reports `include:dsh-task-monitor` with `enabled: true` and `fiberPhase: active`, and the live client slot `conversation.session.header.actions` contains an active occupant with id `dsh-task-monitor`. Existing desktop plugins remained active.
+- A full desktop app restart was not performed from inside this session. The installation was hot-applied and confirmed through runtime inspection; a restart is still the normal reliable way to finish and should be done before treating the Desktop UI check as complete in a fresh process.
+
 ## Not exercised here
 
-- Installing into the `desktop` profile (kept untouched by design; use `install.cmd` when you are ready).
-- macOS/Linux `install.sh` on those operating systems.
+- Opening the monitor visually inside a freshly restarted DSH Desktop process (live slot/plugin registration was verified through inspection after installation).
+- A completed one-click `install.sh` run on macOS/Linux (its syntax and reserved-desktop-profile guard are covered statically; only the `web` code path is designed for it).
 - A completed native drag gesture on the right-sidebar handle; the plugin relies on DSH's own resizable right-sidebar column and implements no separate resizing layer.
 - A dark-theme screenshot; the plugin stylesheet references only DSH alias tokens, and syntax/theme-token checks are automated.
 - Live scrolling with more rows than fit on screen; the window calculation and DOM bound are covered by the 10,000-row unit tests.
