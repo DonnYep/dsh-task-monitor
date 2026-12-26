@@ -2,7 +2,7 @@
 
 # dsh-task-monitor
 
-**A live, resizable task monitor for the DeepSeek Harness right sidebar.**
+**DeepSeek Harness 右侧栏的实时、可缩放任务监视区。**
 
 [![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.5-4D6BFE)](package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -10,187 +10,187 @@
 [![GitHub release](https://img.shields.io/github/v/release/DonnYep/dsh-task-monitor?display_name=tag)](https://github.com/DonnYep/dsh-task-monitor/releases)
 [![GitHub stars](https://img.shields.io/github/stars/DonnYep/dsh-task-monitor?style=social)](https://github.com/DonnYep/dsh-task-monitor/stargazers)
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.en.md) · **简体中文**
 
-<img src="docs/preview.en.png" alt="Task monitor in the DSH right sidebar with one running session" width="640">
+<img src="docs/preview.zh-CN.png" alt="DSH 右侧栏中的任务监视器，显示一个正在执行的会话" width="640">
 
 </div>
 
-`dsh-task-monitor` adds a native **Task monitor** page to the DSH right sidebar. It lists only sessions that are executing right now, groups them by workspace, and lets you jump straight to any of them. Open the page once from the right-sidebar guide or the monitor button beside a session title; after that, start a task and its row appears, finish it and the row disappears. No polling, no manual refresh, no network requests.
+`dsh-task-monitor` 在 DSH 原生右侧栏里增加一个**任务监视**页面：只列出此刻正在执行的会话，按工作区分组，点击任意一行即可跳转到对应会话。请先从右侧栏引导页或会话标题旁的监视按钮打开一次；打开后，任务开始，列表里的会话自动出现，任务结束，该行自动消失。无需轮询、无需手动刷新、不发任何网络请求。
 
-## Highlights
+## 特点
 
-- **Built for the right side** — a real DSH right-sidebar page with the host's own tab strip, fullscreen mode, and drag-to-resize handle. The width is remembered by DSH.
-- **Workspace → session hierarchy** — running sessions are grouped by DSH Workspace. If a session has no Workspace, the monitor falls back to the directory name and then to "Other".
-- **One-click jump** — click any running session row (or press Enter on it) to open that conversation. The monitor follows you across the jump while work is running.
-- **Automatic live rows, once opened** — open Task monitor once yourself (it does not auto-open before first use). After that, a session appears the moment DSH marks it as running and disappears when it is no longer running; while work is running the page also follows session switches. When nothing is running, it shows a quiet empty state.
-- **Virtualized list** — only the visible rows plus a small overscan are rendered. The footer reports `rendered / total rows`. The unit suite exercises a 10,000-row list and checks the render window at every scroll position.
-- **Original, theme-aware UI** — an original icon, light/dark-safe colors taken only from DSH's live alias tokens, localized copy, keyboard focus styles, reduced-motion support, and a running-count badge.
-- **Bilingual** — English and Simplified Chinese UI, README, plugin details, and screenshots. The UI follows DSH's language setting.
-- **No build step and no runtime dependencies** — the shipped browser artifact is directly readable JavaScript. It uses the page-supplied React and no other package.
+- **就在右侧**——它是 DSH 原生右侧栏的一个页面，沿用宿主自己的标签条、全屏模式与拖动缩放手柄；宽度由 DSH 记忆。
+- **工作区 → 会话两级分类**——正在执行的会话按 DSH 工作区归类；没有工作区归属时退回目录名，再退回「其他」。
+- **一键跳转**——点击任意正在执行的会话行（或键盘聚焦后按 Enter）即可打开对应会话。有任务在执行时，任务监视页面会跟随你跳转并保持打开。
+- **先打开，再自动更新**——第一次需你手动打开任务监视（它不会在首次使用前自动弹出）。打开后，DSH 把会话标记为执行中，它立即出现；不再执行后立即消失；有任务时切换会话，页面也会跟随。没有任务时展示安静的空状态。
+- **虚拟列表**——只渲染视口内的行和少量预渲染行，页脚实时显示「已渲染 / 总行数」。单元测试用 10,000 行列表验证了所有滚动位置下的渲染窗口边界与覆盖范围。
+- **原创、自适应主题的界面**——原创图标；明暗主题下只使用 DSH 的 `--dsw-alias-*` 颜色令牌；中英双语；键盘焦点样式；减少动态效果支持；标题旁有执行中数量角标。
+- **双语**——界面、README、插件详情页与截图均提供英文和简体中文。界面语言跟随 DSH 设置。
+- **无需构建、无运行时依赖**——发布用的浏览器文件就是可直接阅读的 JavaScript；除页面提供的 React 外不加载任何包。
 
-## Requirements
+## 环境要求
 
-| Item | Requirement |
+| 项目 | 要求 |
 | --- | --- |
-| DeepSeek Harness | `^0.3.0-rc.5`; verified against **0.3.0-rc.5** on Windows |
-| Surface | DSH Web GUI or DeepSeek Harness Desktop, with the built-in right sidebar |
-| Profile | Any profile that composes `@deepseek-ai/dsh-base` and the Web/Desktop UI bundles (normally `desktop` or `web`) |
-| For local development | Node.js 20+ (Node 24 is used on the test machine) |
+| DeepSeek Harness | `^0.3.0-rc.5`；在 Windows 的 **0.3.0-rc.5** 上实测 |
+| 使用场景 | DSH Web GUI 或 DeepSeek Harness Desktop，需带内置右侧栏 |
+| Profile | 任何包含 `@deepseek-ai/dsh-base` 及 Web/桌面 UI bundle 的 profile（通常是 `desktop` 或 `web`） |
+| 本地开发 | Node.js 20+（测试机使用 Node 24） |
 
-The DSH version gate is declared in `engines.dsh`. DSH 0.2.x does not have the right-sidebar tab API this plugin uses and will reject the bundle. No version exemption is needed or recommended.
+本插件依赖 DSH 0.3 的右侧栏标签扩展接口，并在 `engines.dsh` 中声明版本门槛。DSH 0.2.x 没有该接口，会直接拒绝此 bundle。不需要、也不建议申请版本豁免。
 
-## Install
+## 安装
 
-### One-click installer from a local clone (recommended)
+### 本地一键安装（推荐）
 
-Clone or download this repository, then use the installer for your platform. The installer only calls the official DSH profile plugin manager; it never edits the DSH application bundle.
+克隆或下载本仓库后，按平台运行安装脚本。安装脚本只调用 DSH 官方的 profile 插件管理命令，绝不修改 DSH 应用本体。
 
 **Windows**
 
-1. Double-click [`install.cmd`](install.cmd).
-2. Or run PowerShell:
+1. 双击 [`install.cmd`](install.cmd)。
+2. 或在 PowerShell 中运行：
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-   Target another profile with `-Profile web` (or `-Profile <name>`). If PowerShell reports that it cannot find DSH, pass the desktop executable explicitly:
+   安装到其他 profile：加 `-Profile web`（或 `-Profile <名称>`）。如果脚本报告找不到 DSH，可显式传入桌面版可执行文件：
 
    ```powershell
    .\install.cmd -DshExe "D:\DeepSeekHarnessDesktop\DeepSeek Harness.exe" -Profile desktop
    ```
 
-The PowerShell installer:
+PowerShell 安装脚本会：
 
-- reads `DSH_PROFILE` when it is set, otherwise chooses `desktop` if that profile exists, otherwise `web`;
-- finds `dsh` on `PATH`, the current DSH environment variables, or a DeepSeek Harness installation in the standard locations (including `D:\DeepSeekHarnessDesktop`);
-- manages the reserved `desktop` profile through DSH Desktop's own reserved-profile CLI path (its extracted-runtime CLI when available, otherwise the same official desktop-enabled `runCli` with an installed pnpm). For other profiles it runs `dsh plugin --profile <profile> add <this directory>`;
-- verifies that `dsh-task-monitor` is enabled in the profile's `dsh.profile.bundles`;
-- never restarts DSH for you. Fully quit and reopen DeepSeek Harness Desktop (including its tray process), or reload the Web/CLI profile after installation.
+- 优先使用环境变量 `DSH_PROFILE`；否则在 `desktop` profile 存在时选 `desktop`，再否则选 `web`；
+- 依次在 `PATH` 中的 `dsh`、当前 DSH 环境变量、常见安装位置（包括 `D:\DeepSeekHarnessDesktop`）中寻找 DSH 入口；
+- 对保留的 `desktop` profile，走 DSH Desktop 自己的保留 profile 管理入口（优先使用已展开 runtime 的 Desktop 专用 CLI；runtime 未展开时，使用同一个官方桌面版 `runCli` 并调用系统中已安装的 pnpm）。其他 profile 执行 `dsh plugin --profile <profile> add <本目录>`；
+- 检查该 profile 的 `dsh.profile.bundles` 中是否已启用 `dsh-task-monitor`；
+- 不会替你重启 DSH。安装完成后请完全退出并重新打开 DeepSeek Harness Desktop（注意托盘进程），或重新加载对应的 Web/CLI profile 界面。
 
-`-DryRun` prints the resolved DSH entry point and target profile without changing them. `-DshExe` is optional.
+`-DryRun` 只打印解析到的 DSH 入口与目标 profile，不做任何修改。`-DshExe` 是可选项。
 
 **macOS / Linux**
 
 ```bash
 chmod +x install.sh
-./install.sh            # web profile; or ./install.sh <profile>
+./install.sh            # web profile；或 ./install.sh <profile>
 ```
 
-The shell installer requires `dsh` on `PATH` and manages non-desktop profiles such as `web`. DSH reserves the `desktop` profile for the Desktop application: on Windows use `install.cmd`; on macOS/Linux open DSH Desktop → **Plugins → Add plugin** and choose this project directory.
+shell 脚本要求 `dsh` 在 `PATH` 中，只管理 `web` 等非桌面 profile。DSH 把 `desktop` profile 保留给桌面应用自己管理：Windows 请使用 `install.cmd`；macOS/Linux 请在 DSH Desktop 中打开 **插件 → 添加插件** 并选择本工程目录。
 
-**What the installer does to your machine**
+**安装脚本对电脑做了什么**
 
-It adds the package as a linked local dependency in `$DSH_HOME/profiles/<profile>` and adds `dsh-task-monitor` to that profile's bundle list. It does not modify other profiles, the DSH installation, or global npm state. Keep this project directory at its present path if you install by link; reinstalling from a moved copy is enough to repair the link. Remove it from a regular profile with:
+它把本工程目录作为本地链接依赖加入 `$DSH_HOME/profiles/<profile>`，并把 `dsh-task-monitor` 加入该 profile 的 bundle 列表。它不修改其他 profile、DSH 安装目录或全局 npm 状态。通过本地链接安装时，请保留本工程当前路径；如果移动了目录，从新位置重新安装一次即可重新链接。普通 profile 的卸载命令：
 
 ```bash
 dsh plugin --profile <profile> remove dsh-task-monitor
 ```
 
-For the reserved `desktop` profile, remove **任务监视** from DSH's **Plugins** page.
+对于保留的 `desktop` profile，请在 DSH 的 **插件** 页面卸载「任务监视」。
 
-> **Desktop profile note.** In DSH 0.3.0-rc.5 the plain `dsh` CLI refuses to manage the reserved `desktop` profile directly. Use the Windows one-click installer or DSH Desktop's **Plugins → Add plugin** page for Desktop. The npm and release-tarball commands below are for ordinary profiles such as `web`.
+> **Desktop profile 说明**：在 DSH 0.3.0-rc.5 中，普通 `dsh` CLI 会拒绝直接管理保留的 `desktop` profile。请使用 Windows 一键安装，或在 DSH Desktop 的 **插件 → 添加插件** 页面安装。下面的 npm 与 Release 压缩包命令适用于 `web` 等普通 profile。
 
-### From npm (after the package is published)
+### 从 npm 安装（发布之后）
 
 ```bash
 dsh plugin --profile <profile> add dsh-task-monitor
 ```
 
-### From a GitHub release tarball
+### 从 GitHub Release 压缩包安装
 
-Each release attaches the `npm pack` artifact:
+每个 Release 会上传 `npm pack` 产物：
 
 ```bash
 dsh plugin --profile <profile> add https://github.com/DonnYep/dsh-task-monitor/releases/download/v1.0.0/dsh-task-monitor-1.0.0.tgz
 ```
 
-### From the DSH Plugin Manager
+### 通过 DSH 插件管理页安装
 
-In DSH open **Plugins → Add plugin** and choose this project directory (or a packed tarball). This is the fallback for systems without `dsh` on `PATH`.
+在 DSH 中打开 **插件 → 添加插件**，选择本工程目录（或打包好的 `.tgz` 文件）。这适合 `PATH` 中没有 `dsh` 的环境。
 
-## Use it
+## 使用方法
 
-1. **Open the right sidebar.** In a conversation header, use the right-sidebar button. On first use the guide appears.
-2. **Open Task monitor.** Pick **Task monitor** in the guide, or click the small monitor icon beside the conversation title. The icon carries a live badge with the number of running sessions. The native tab chip uses the short label **Tasks** so it stays fully legible under the host's close control; the page heading, guide, and tooltip use the full name.
-3. **Watch the running work.** The page heading shows the number of workspaces and running sessions. Each workspace is a section with a count pill; each session row shows its title, a live status dot, and a sub-session tag when applicable.
-4. **Jump to a session.** Click a row. DSH selects that conversation, and the monitor stays open in the target session while work is running. It also follows you when you switch sessions from the left sidebar while a task is running.
-5. **Resize the area.** Drag the right sidebar's left edge — the native DSH resize handle. The page fills the right sidebar in normal or fullscreen presentation.
-6. **Let it update itself.** No refresh button is needed. When the last running session ends, its row is removed and the page shows **No tasks are running**. The tab itself remains available as a native right-sidebar page so the next task can appear in it immediately; it does not force itself open before you have ever opened it.
+1. **打开右侧栏**：在任意会话标题栏点击右侧栏按钮；首次使用会看到右侧栏引导页。
+2. **打开任务监视**：在引导页点击「任务监视」，或点击会话标题旁的小监视图标。图标右上角的角标实时显示正在执行的会话数。原生标签条上的标签使用短名「监视」，以便在宿主的关闭控件下仍完整可读；页面标题、引导页与提示文案使用完整名称「任务监视」。
+3. **查看正在执行的任务**：页面标题区显示工作区数与执行中会话数；每个工作区是一个分组并带数量标签；每个会话行显示标题、执行状态点，以及（如适用）「子会话」标签。
+4. **跳转到会话**：点击任意会话行，DSH 会选中该会话。只要还有任务在执行，任务监视页面会在目标会话里保持打开；从左侧栏切换会话时也会跟随（显式关闭页面后除外）。
+5. **调整大小**：拖动右侧栏左边的原生缩放手柄。页面在普通和全屏展示下都自动填满右侧栏。
+6. **自动更新**：无需刷新。最后一个执行中的会话结束，该行立即移除，页面切换到「当前没有正在执行的任务」。标签页本身作为原生右侧栏页面继续保留，下一项任务开始时可以直接显示；在你第一次主动打开它之前，它不会强行自动弹出。
 
-> **Closing the tab matters.** If you explicitly close the Task monitor page, the monitor stops following session switches and task starts until you open it again. Collapsing the sidebar does not close the page.
+> **显式关闭页面会停止跟随**：如果你主动关闭任务监视标签页，之后切换会话或开始新任务时不会自动重开，直到你再次打开它。仅折叠右侧栏不算关闭页面。
 
-### How sessions are classified
+### 会话如何归类
 
-1. A Workspace lists the session in its `WorkspaceView.sessionIds` → use that Workspace's title and order.
-2. Otherwise a registered Workspace has the same canonical path as the session's `cwd` → use that Workspace (this also catches sub-session rows that inherit the parent directory).
-3. Otherwise group by directory basename.
-4. Sessions without a directory go under **Other**.
+1. 工作区的 `WorkspaceView.sessionIds` 包含该会话 → 使用该工作区标题与顺序；
+2. 否则，已注册工作区的规范路径等于该会话的 `cwd` → 归入该工作区（子会话也常通过这一条继承父目录）；
+3. 否则按目录名分组；
+4. 没有目录信息的会话归入「其他」。
 
-Only the Host-owned `running === true` flag is used. Completed, idle, blank and merely selected sessions are not shown. A running sub-session is shown with a **Sub-session** tag; you can click it to open that session.
+是否显示只取决于宿主维护的 `running === true`。已完成、空闲、空白或仅被选中的会话都不显示。正在执行的子会话带「子会话」标签，同样可以点击跳转。
 
-## How it works
+## 工作原理
 
-| Piece | Implementation |
+| 部分 | 实现 |
 | --- | --- |
-| Placement | Registered as a native right-sidebar tab type through `ctx.sidebarRightTabs.register` and the `sidebar.right.pane.tab` / `sidebar.right.pane.tab.title` slots |
-| Data | Read-only `ctx.sessions.list` (`SessionListState`) and `ctx.workspaces.list` (`WorkspaceSnapshot`) from the official Session/Workspace controllers |
-| Navigation | `ctx.uiWorkspace.openSession(sessionId)` — the same action as the workspace browser |
-| Continuity | `ctx.sidebarRight.mounted` and `ctx.sidebarRight.openTabs`; the page is re-opened/revealed in the target session while work is running, without fighting an explicit close |
-| Virtual list | Fixed row heights, prefix offsets, binary-searched visible range, 6-row overscan, rAF-throttled scroll updates, `ResizeObserver` for viewport height |
-| Theme | Every color is a `--dsw-alias-*` token; all selectors are prefixed `dtm-`; styles live in a component-local `<style>` and unmount with the component |
+| 放置位置 | 通过 `ctx.sidebarRightTabs.register` 注册原生右侧栏页面类型，再注册到 `sidebar.right.pane.tab` 与 `sidebar.right.pane.tab.title` 槽位 |
+| 数据来源 | 只读官方 Session/Workspace 控制器的 `ctx.sessions.list`（`SessionListState`）和 `ctx.workspaces.list`（`WorkspaceSnapshot`） |
+| 跳转 | `ctx.uiWorkspace.openSession(sessionId)`，与左侧工作区浏览器使用的动作一致 |
+| 跟随逻辑 | 监听 `ctx.sidebarRight.mounted` 与 `openTabs`；有任务执行时在目标会话重开/显示同一页面，但不会覆盖用户的显式关闭 |
+| 虚拟列表 | 固定行高、前缀偏移、二分查找可见区间、上下各 6 行 overscan、rAF 节流滚动、`ResizeObserver` 观测视口高度 |
+| 主题 | 全部颜色均来自 `--dsw-alias-*`；全部选择器都以 `dtm-` 为前缀；样式放在组件内部的 `<style>` 中，随组件卸载 |
 
-The plugin makes **no network requests**, opens **no extra connections**, starts **no background jobs**, and writes **no files** beyond what DSH's own right-sidebar layout persistence stores. It never edits a session or its messages. Its host half is an empty `apply()` purely so the package is a normal DSH bundle.
+本插件**不发网络请求**、**不额外连接服务**、**不启动后台任务**、**不写文件**（DSH 自身对右侧栏布局的持久化除外），也从不修改会话或消息。Host 半边的 `apply()` 是空实现，仅用于让本包成为一个正常的 DSH bundle。
 
-The browser module is a single file ([`client.js`](client.js)) in the DSH module-loader factory format. You can read every line without a bundler.
+浏览器模块是单个文件 [`client.js`](client.js)，直接采用 DSH 的 ModuleLoader 工厂格式，无需打包器即可逐行审阅。
 
-## Compatibility and limits
+## 兼容性与边界
 
-- Tested on DSH Desktop/Web **0.3.0-rc.5**, Chromium 159, Windows, in Chinese and English, with multiple concurrent running sessions.
-- The right sidebar is a DSH seat: when DSH shows no sidebar (no selected session, hero screen, or a global panel such as Plugins), the monitor cannot be visible there. Returning to a conversation restores the native layout.
-- The monitor does not display idle sessions, task history, token counts, or cancel controls. It is a live view, not a session manager.
-- Task monitor is a right-sidebar page, not a replacement for the shipped sidebar. It cannot take over another tab's layout. Other tabs, splits, fullscreen, and the width preference remain managed by DSH.
-- Running detection is only as fresh as DSH's own Session snapshot. A just-finished session can remain clickable for the short moment before the Host event arrives; a navigation error is shown inline if it has already gone.
+- 已在 DSH 桌面版 / Web **0.3.0-rc.5**、Chromium 159、Windows、中文与英文界面下实测，包括多个会话并发执行、自动出现/消失、点击跳转与跨会话跟随。
+- 右侧栏属于 DSH：没有选中会话、Hero 空状态、或打开插件等全局面板时，DSH 本身不展示右侧栏，本页面也无法显示；回到会话后恢复原生布局。
+- 不显示空闲会话、历史任务、Token 统计或取消按钮。它是实时观测视图，不是会话管理器。
+- 任务监视是右侧栏中的一个页面，不替换宿主界面，也不接管其他标签；分栏、全屏和宽度偏好仍由 DSH 管理。
+- 执行状态的新鲜度取决于 DSH 自己的会话快照。刚结束的会话可能在宿主事件到达前的极短瞬间内仍可点击；若它已经不存在，页面会显示行内提示。
 
-## Development
+## 开发与测试
 
 ```bash
-npm run validate   # manifest, metadata, icon, CSS token/prefix, localization checks
-npm test           # node:test unit suite; loads the real client.js factory
+npm run validate   # 校验清单、元数据、图标、主题令牌/前缀、本地化
+npm test           # node:test 单元测试；加载真实的 client.js 工厂
 npm run check      # validate + test
-npm run pack:check # inspect the npm tarball contents
+npm run pack:check # 检查 npm 包内文件
 ```
 
-There are no dependencies to install for these commands. The unit suite covers grouping/fallback rules, dynamic-height virtualization bounds and coverage, and dictionary parity. Browser/manual verification evidence and what was not exercised are in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+以上命令不需要安装任何依赖。单元测试覆盖：工作区/目录/其他归类与回退、不同行高的虚拟列表窗口边界与视口覆盖、双语文案键与占位符一致性，以及标题文案的单复数。浏览器实测证据与未覆盖项见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
-### Project layout
+### 工程结构
 
 ```text
 dsh-task-monitor/
-├─ client.js              # shipped browser artifact (module-loader factory format)
-├─ index.js               # no-op Host half
-├─ cordis.patch.yml       # bundle row inserted by DSH's profile manager
-├─ package.json           # dsh.bundle + dsh.client manifest, exports, engines.dsh
-├─ locale/                # Plugin Manager metadata (en, zh) and localized detail docs
-├─ docs/                  # real screenshots and one-image detail pages
-├─ tests/monitor.test.mjs # node:test suite
-├─ scripts/validate.mjs   # static + artifact validation
+├─ client.js              # 发布用浏览器文件（ModuleLoader 工厂格式）
+├─ index.js               # 空实现的 Host 半边
+├─ cordis.patch.yml       # DSH profile 管理器插入的 bundle 行
+├─ package.json           # dsh.bundle + dsh.client 清单、exports、engines.dsh
+├─ locale/                # 插件管理页元数据与本地化详情文档（en / zh）
+├─ docs/                  # 真实界面截图与单图详情页
+├─ tests/monitor.test.mjs # node:test 测试
+├─ scripts/validate.mjs   # 静态与产物校验
 ├─ install.cmd / install.ps1 / install.sh
-├─ README.md / README.zh-CN.md
+├─ README.md（默认，简体中文）/ README.en.md
 └─ LICENSE / CHANGELOG.md / CONTRIBUTING.md / SECURITY.md
 ```
 
-## Contributing and security
+## 参与贡献与安全
 
-Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems privately as described in [SECURITY.md](SECURITY.md); do not open a public issue for a vulnerability.
+欢迎提交 Issue 和 Pull Request；开始之前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。如发现安全问题，请按 [SECURITY.md](SECURITY.md) 私下报告，不要开公开 Issue。
 
-## License
+## 许可证
 
 [MIT](LICENSE) © 2026 [DonnYep](https://github.com/DonnYep)
 
 <div align="center">
 
-Made for the DeepSeek Harness community.
+为 DeepSeek Harness 社区而做。
 
 </div>

@@ -21,7 +21,7 @@ assert.equal(pkg.dsh?.client?.platform, 'web')
 assert.equal(pkg.dsh?.client?.immediately, true)
 assert.ok(Array.isArray(pkg.dsh?.client?.inject) && pkg.dsh.client.inject.length > 0)
 assert.ok(Array.isArray(pkg.files))
-for (const required of ['index.js', 'client.js', 'cordis.patch.yml', 'locale', 'icon.svg', 'README.md', 'README.zh-CN.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'install.cmd', 'install.ps1', 'install.sh']) {
+for (const required of ['index.js', 'client.js', 'cordis.patch.yml', 'locale', 'icon.svg', 'README.md', 'README.en.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'install.cmd', 'install.ps1', 'install.sh']) {
   assert.ok(pkg.files.includes(required), `package.json files is missing ${required}`)
 }
 
@@ -36,7 +36,8 @@ for (const [key, target] of Object.entries(pkg.exports ?? {})) {
 assert.ok(exists(pkg.main), 'main entry is missing')
 assert.ok(exists(pkg.dsh.bundle.patch), 'bundle patch is missing')
 assert.ok(exists('./README.md'))
-assert.ok(exists('./README.zh-CN.md'))
+assert.ok(exists('./README.en.md'))
+assert.ok(!exists('./README.zh-CN.md'), 'README.md is now the default Chinese README; the old README.zh-CN.md name should not return')
 assert.ok(exists('./LICENSE'))
 assert.ok(exists('./CHANGELOG.md'))
 assert.ok(exists('./CONTRIBUTING.md'))
@@ -136,8 +137,10 @@ for (const name of new Set(classUses)) {
 const selectors = [...css.matchAll(/\.([a-zA-Z][a-zA-Z0-9_-]*)/g)].map(match => match[1])
 for (const name of selectors) assert.ok(name.startsWith('dtm-'), `unprefixed CSS selector: .${name}`)
 
-for (const [file, other] of [['README.md', 'README.zh-CN.md'], ['README.zh-CN.md', 'README.md']]) {
+for (const [file, other] of [['README.md', 'README.en.md'], ['README.en.md', 'README.md']]) {
   assert.ok(read(file).includes(other), `${file} should link to ${other}`)
 }
+assert.ok(read('README.md').includes('**简体中文**'), 'README.md must be the default Simplified Chinese README')
+assert.ok(read('README.en.md').includes('**English**'), 'README.en.md must be the English README')
 
 console.log(`Validated ${pkg.name}@${pkg.version}: manifest, bundle patch, locale metadata, icon, ${variables.length} token references, ${new Set(classUses).size} CSS classes.`)
