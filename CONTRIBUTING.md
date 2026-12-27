@@ -19,7 +19,7 @@ npm run pack:check
 
 - `npm run validate` checks the manifest, bundle patch, exports, locale metadata, detail documents, icon, theme-token usage, CSS prefixing, and README language links.
 - `npm test` loads the real `client.js` factory with a stub React module and runs the pure model/virtualization tests plus dictionary parity checks.
-- If you change installed UI behavior, also reproduce it in a DSH Web or Desktop profile on DSH 0.3.0-rc.5 and describe what you observed.
+- If you change installed UI behavior, also reproduce it in a DSH Web or Desktop profile on every declared DSH line (currently 0.3.0-rc.5 and 0.4.0-rc.1) and describe what you observed.
 
 ## Project conventions
 

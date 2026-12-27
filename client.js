@@ -33,8 +33,8 @@ window.__ModuleLoader__.load({
       'tab.title': '任务监视',
       'tab.short': '监视',
       'guide.description': '实时查看正在执行的会话',
-      'header.open': '打开任务监视',
-      'header.openRunning': '打开任务监视（{count} 个执行中）',
+      'header.open': '任务监视',
+      'header.openRunning': '任务监视（{count} 个执行中）',
       'panel.heading': '任务监视',
       'panel.summary': '{groups} 个工作区 · {sessions} 个会话执行中',
       'panel.summary.oneOne': '1 个工作区 · 1 个会话执行中',
@@ -62,8 +62,8 @@ window.__ModuleLoader__.load({
       'tab.title': 'Task monitor',
       'tab.short': 'Tasks',
       'guide.description': 'See running sessions in real time',
-      'header.open': 'Open Task monitor',
-      'header.openRunning': 'Open Task monitor ({count} running)',
+      'header.open': 'Task monitor',
+      'header.openRunning': 'Task monitor ({count} running)',
       'panel.heading': 'Task monitor',
       'panel.summary': '{groups} workspaces · {sessions} sessions running',
       'panel.summary.oneOne': '1 workspace · 1 session running',
@@ -1104,14 +1104,24 @@ window.__ModuleLoader__.load({
           locale: NS,
         }, components.MonitorTitle))
 
-        // Task activity never opens or reveals the sidebar. This header action
-        // is the only programmatic open path, and it runs only on a user
-        // click; the native guide opens the page through its own user click.
-        const openMonitor = () => {
+        // Task activity never opens or reveals the sidebar. This header click
+        // opens or focuses the monitor page, and hides it again while that
+        // page is already the active tab of an expanded column. The native
+        // guide opens the page through its own user click.
+        const toggleMonitor = () => {
           try {
+            const activeTab = typeof sidebar.active === 'function' ? sidebar.active() : undefined
+            if (activeTab
+              && activeTab.kind === TAB_KIND
+              && typeof sidebar.isExpanded === 'function'
+              && sidebar.isExpanded()
+              && typeof sidebar.hide === 'function') {
+              sidebar.hide(activeTab.id)
+              return
+            }
             sidebar.openTab(TAB_KIND)
           } catch (error) {
-            console.warn('dsh-task-monitor: could not open the monitor page', error)
+            console.warn('dsh-task-monitor: could not toggle the monitor page', error)
           }
         }
 
@@ -1120,7 +1130,7 @@ window.__ModuleLoader__.load({
           id: HEADER_ACTION_ID,
           order: 60,
           locale: NS,
-          inject: () => ({ openMonitor }),
+          inject: () => ({ openMonitor: toggleMonitor }),
         }, components.HeaderButton))
       })
     }

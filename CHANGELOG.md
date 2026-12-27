@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-27
+
+### Fixed
+
+- Widened `engines.dsh` from `^0.3.0-rc.5` to `^0.3.0-rc.5 || ^0.4.0-rc.1` so DSH 0.4.0-rc.1 no longer skips the bundle as incompatible after a Desktop upgrade. The right-sidebar slots, controller methods, and workspace `path` field used by the plugin remain available in 0.4.0-rc.1.
+- The header monitor icon now toggles the right sidebar: a click while the monitor tab is already showing (and the column is expanded) collapses it; the next click reveals the same tab again. The header button's accessible label is now neutral (`任务监视` / `Task monitor`) instead of always saying "Open".
+
 ## [1.0.1] - 2026-12-27
 
 ### Changed
@@ -25,5 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Windows installer support for DSH Desktop's reserved `desktop` profile, including the Desktop CLI path and an official-CLI fallback that uses an installed pnpm when the extracted runtime folder is absent.
 - Node test suite, artifact validator, CI workflow, release workflow, issue templates, contribution guide, and security policy.
 
+[1.0.2]: https://github.com/DonnYep/dsh-task-monitor/releases/tag/v1.0.2
 [1.0.1]: https://github.com/DonnYep/dsh-task-monitor/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DonnYep/dsh-task-monitor/releases/tag/v1.0.0

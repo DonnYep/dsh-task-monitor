@@ -28,10 +28,14 @@ jobs:
         run: npm run check
       - name: Pack the installable tarball
         run: npm pack
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
-          gh release create "$GITHUB_REF_NAME" "dsh-task-monitor-${VERSION}.tgz" \
-            --generate-notes --title "dsh-task-monitor v${VERSION}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "dsh-task-monitor-${VERSION}.tgz" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "dsh-task-monitor-${VERSION}.tgz" \
+              --generate-notes --title "dsh-task-monitor v${VERSION}"
+          fi

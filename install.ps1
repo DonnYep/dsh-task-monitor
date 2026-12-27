@@ -242,7 +242,7 @@ if ($DryRun) {
 
 $code = Invoke-ProfilePlugin $addArgs
 if ($code -ne 0) {
-  Write-Host "安装失败（退出码 $code）。请确认 DSH 版本为 ^0.3.0-rc.5，且 profile 未被锁住。" -ForegroundColor Red
+  Write-Host "安装失败（退出码 $code）。请确认 DSH 版本在支持范围内（^0.3.0-rc.5 或 ^0.4.0-rc.1），且 profile 未被锁住。" -ForegroundColor Red
   exit $code
 }
 

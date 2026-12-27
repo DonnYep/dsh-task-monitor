@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Task monitor",
-    "description": "A live task monitor for the DSH right sidebar. Task activity never opens the sidebar automatically; open it from the task-monitor button beside the session title or from the right-sidebar guide. Once open, running sessions are grouped by workspace and update live; click any row to jump to that session. The list is virtualized and uses only DSH's official Session and Workspace snapshots. Requires DSH ^0.3.0-rc.5.",
+    "description": "A live task monitor for the DSH right sidebar. Task activity never opens the sidebar automatically; open it from the task-monitor button beside the session title or from the right-sidebar guide. Click the header monitor icon again while the page is showing to collapse the sidebar, then click once more to bring it back. Running sessions are grouped by workspace and update live; click any row to jump to that session. The list is virtualized and uses only DSH's official Session and Workspace snapshots. Requires DSH ^0.3.0-rc.5 or ^0.4.0-rc.1.",
     "detail": "docs/DETAIL.md"
   }
 }

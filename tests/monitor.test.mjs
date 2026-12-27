@@ -70,10 +70,13 @@ test('module exposes the DSH client plugin contract', () => {
   assert.deepEqual(api.inject, ['slots', 'sessions', 'workspaces', 'locale', 'uiWorkspace'])
 })
 
-test('task activity does not open the monitor; the header click does', () => {
+test('task activity does not open the monitor; the header click toggles it', () => {
   const opened = []
+  const hidden = []
   const registrations = []
   let sessionSubscriptions = 0
+  let activeTab
+  let expanded = false
   const running = makeSessions([session('a', { running: true })])
   const ctx = {
     locale: { register: () => () => {} },
@@ -93,6 +96,14 @@ test('task activity does not open the monitor; the header click does', () => {
         sidebarRight: {
           openTab(kind) {
             opened.push(kind)
+            activeTab = { id: 'monitor-tab', kind }
+            expanded = true
+          },
+          active: () => activeTab,
+          isExpanded: () => expanded,
+          hide(tabId) {
+            hidden.push(tabId)
+            expanded = false
           },
         },
         sidebarRightTabs: {
@@ -131,6 +142,22 @@ test('task activity does not open the monitor; the header click does', () => {
   const { openMonitor } = header.inject()
   openMonitor()
   assert.deepEqual(opened, ['dsh-task-monitor'], 'the header click opens the monitor')
+  assert.deepEqual(hidden, [])
+
+  openMonitor()
+  assert.deepEqual(hidden, ['monitor-tab'], 'clicking again while the monitor is showing collapses it')
+  assert.equal(expanded, false)
+  assert.equal(opened.length, 1)
+
+  openMonitor()
+  assert.equal(opened.length, 2, 'a third click reveals the same monitor again')
+  assert.equal(expanded, true)
+
+  activeTab = { id: 'another-tab', kind: 'another' }
+  expanded = true
+  openMonitor()
+  assert.equal(opened.length, 3, 'another active tab does not count as the monitor showing')
+  assert.deepEqual(hidden, ['monitor-tab'])
 })
 
 test('countRunningSessions counts only running Host snapshots and deduplicates ids', () => {

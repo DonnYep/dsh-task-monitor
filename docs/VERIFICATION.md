@@ -5,7 +5,7 @@ Date: 2026-12-26; updated: 2026-12-27 (Asia/Shanghai)
 ## Environment
 
 - Windows, Node.js 24.19.0
-- DSH Desktop/Web **0.3.0-rc.5** (Chromium 159)
+- DSH Desktop/Web **0.3.0-rc.5** (Chromium 159); later DSH Desktop **0.4.0-rc.1** compatibility follow-up below
 - Isolated DSH Web test profile (linked local package; installed with the official `dsh plugin --profile … add …` path)
 - The daily `desktop` profile was not modified during the isolated-install verification phase.
 
@@ -16,7 +16,7 @@ Date: 2026-12-26; updated: 2026-12-27 (Asia/Shanghai)
 - manifest, exports, bundle patch, locale metadata, detail-document and PNG checks, icon constraints, CSS token and selector-prefix checks;
 - **13** `node:test` cases against the real `client.js` factory, including the manual-open regression harness, grouping precedence, directory and "Other" fallbacks, sub-session markup input, empty models, prefix offsets, non-uniform row heights, a 10,000-row render-window test, full scroll-coverage bounds, bilingual dictionary parity, and singular/plural summary copy.
 
-`npm pack --dry-run` lists 23 files (about 101 kB packed): browser artifact, host row, locales, icon, installers, docs/previews, READMEs, license and community files.
+`npm pack --dry-run` lists 23 files (about 103 kB packed): browser artifact, host row, locales, icon, installers, docs/previews, READMEs, license and community files.
 
 ## Installed-UI checks
 
@@ -48,15 +48,36 @@ The user explicitly asked for the plugin to be installed into the `desktop` prof
 At the user's request, the right-sidebar follow controller was removed from the browser half:
 
 - `client.js` no longer subscribes to `sidebarRight.mounted`, `sidebarRight.openTabs`, or the Session list to auto-open, re-open, focus, or expand the monitor.
-- The only programmatic open is the conversation-header monitor button (`openMonitor` → `sidebarRight.openTab(TAB_KIND)`), triggered by the user's click. The native right-sidebar guide opens the page through its own click handler. An already-open monitor page still updates live from Session state.
-- `npm run check` passes with **13** tests. The new regression test applies the plugin with a minimal sidebar mock, asserts there are no Session subscriptions and no `openTab` calls on apply, then invokes the injected header action and confirms it opens the monitor.
+- The only programmatic opening is the conversation-header monitor button, triggered by the user's click. The native right-sidebar guide opens the page through its own click handler. An already-open monitor page still updates live from Session state.
+- `npm run check` passes with **13** tests. The new regression test applies the plugin with a minimal sidebar mock, asserts there are no Session subscriptions and no `openTab` calls on apply, then invokes the injected header action to check its toggle behavior (updated in the header-toggle follow-up below).
 - The static validator rejects follow-era identifiers (`installMonitorFollow`, `scheduleEnsure`, `openTabIn`) so the automatic-opening behavior cannot silently return.
 - The end-to-end browser flow recorded above was exercised before this change. A full live browser replay of the manual-only behavior was not performed in this session; the regression harness covers the changed behavior.
+
+## DSH 0.4.0-rc.1 compatibility (follow-up, 2026-12-27)
+
+After DSH Desktop restarted on 0.4.0-rc.1, the client no longer showed the monitor and `plugin_manager` reported no active row. `list_bundles` showed the root cause: `dsh-task-monitor@1.0.1` had `error.code: incompatible-version` because `engines.dsh: ^0.3.0-rc.5` did not accept runtime `0.4.0-rc.1`.
+
+- Reviewed the installed 0.4 upgrade guides `workspace-environment`, `workspace-client-environments`, and related client changes: the online `WorkspaceView.path` field remains the main directory of the default environment, `WorkspaceSnapshot.items` is still the UI snapshot shape, Session `running`/`cwd` fields are still present, and the right-sidebar slots plus `sidebarRight.openTab(kind, options?)` remain available.
+- Widened `engines.dsh` to `^0.3.0-rc.5 || ^0.4.0-rc.1` in `package.json` and updated the validator and public compatibility text.
+- Reinstalled the linked package into `desktop` with the one-click installer (exit 0; "Already up to date" because it is a link), then toggled the bundle off and on through `plugin_manager` to apply it in the running Host.
+- `plugin_manager list_plugins` reports `include:dsh-task-monitor` with `enabled: true` and `fiberPhase: active`. The live client slot `conversation.session.header.actions` again lists `dsh-task-monitor` as active (order 60).
+- The browser click-through replay on 0.4.0-rc.1 was not performed in this session; the automated suite (`npm run check`, 13 tests) passes.
+
+## Header toggle fix (follow-up, 2026-12-27, still v1.0.2)
+
+The user reported that on DSH 0.4.0-rc.1 the first click on the header monitor icon expanded the right sidebar, but a second click did not collapse it.
+
+- The click handler now checks `sidebarRight.active()` and `sidebarRight.isExpanded()`: when the active tab has kind `dsh-task-monitor` and the column is expanded, it calls `sidebarRight.hide(activeTab.id)` to collapse/hide it; otherwise it calls `sidebarRight.openTab(TAB_KIND)`. Therefore the same icon opens, collapses, then reveals the retained monitor tab. If another tab is active, the click reveals the monitor instead of collapsing.
+- The header button's accessible label changed from "打开任务监视 / Open Task monitor" to neutral "任务监视 / Task monitor" (with the running count where present), since the action is now a toggle.
+- The regression mock now simulates active tab and expansion state and asserts: apply shows nothing; first click opens; second click hides the monitor tab and collapses; third click reopens; with another active tab, the click still calls `openTab`.
+- `npm run check` passes with 13 tests. A live second-click collapse check on the user's 0.4.0-rc.1 Desktop UI was not performed from inside this session.
 
 ## Not exercised here
 
 - Opening the monitor visually inside a freshly restarted DSH Desktop process (live slot/plugin registration was verified through inspection after installation).
 - A complete live browser replay of the manual-only open behavior after removing the follow controller (covered by the new regression test).
+- A full click-to-open UI replay on DSH 0.4.0-rc.1 after widening the engine range (load and slot registration were verified through runtime inspection).
+- A live click → collapse → reopen check of the header toggle in the 0.4.0-rc.1 Desktop UI (covered by the updated mock regression test).
 - A completed one-click `install.sh` run on macOS/Linux (its syntax and reserved-desktop-profile guard are covered statically; only the `web` code path is designed for it).
 - A completed native drag gesture on the right-sidebar handle; the plugin relies on DSH's own resizable right-sidebar column and implements no separate resizing layer.
 - A dark-theme screenshot; the plugin stylesheet references only DSH alias tokens, and syntax/theme-token checks are automated.
