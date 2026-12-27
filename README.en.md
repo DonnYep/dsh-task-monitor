@@ -103,7 +103,7 @@ dsh plugin --profile <profile> add dsh-task-monitor
 Each release attaches the `npm pack` artifact:
 
 ```bash
-dsh plugin --profile <profile> add https://github.com/DonnYep/dsh-task-monitor/releases/download/v1.0.0/dsh-task-monitor-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/DonnYep/dsh-task-monitor/releases/download/v1.0.1/dsh-task-monitor-1.0.1.tgz
 ```
 
 ### From the DSH Plugin Manager

@@ -1,6 +1,6 @@
 {
   "name": "dsh-task-monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A live, resizable, virtualized task monitor for the DeepSeek Harness right sidebar",
   "license": "MIT",
   "author": {

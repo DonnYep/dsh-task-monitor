@@ -103,7 +103,7 @@ dsh plugin --profile <profile> add dsh-task-monitor
 每个 Release 会上传 `npm pack` 产物：
 
 ```bash
-dsh plugin --profile <profile> add https://github.com/DonnYep/dsh-task-monitor/releases/download/v1.0.0/dsh-task-monitor-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/DonnYep/dsh-task-monitor/releases/download/v1.0.1/dsh-task-monitor-1.0.1.tgz
 ```
 
 ### 通过 DSH 插件管理页安装
