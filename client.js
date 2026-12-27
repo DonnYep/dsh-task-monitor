@@ -1054,169 +1054,6 @@ window.__ModuleLoader__.load({
     }
 
     // ---------------------------------------------------------------------
-    // Right-sidebar continuity.
-    //
-    // DSH stores one right-sidebar layout per Session. The monitor is a native
-    // right-sidebar page, so switching Sessions would normally hide it. While
-    // the user keeps the monitor page open and work is running, this controller
-    // opens/reveals the same page in the newly mounted Session. It does not
-    // open the sidebar on initial task start, and it does not re-open a page
-    // the user explicitly closed. The tab's session list is global to the
-    // plugin either way; this only preserves the user's view across jumps.
-    // ---------------------------------------------------------------------
-
-    function installMonitorFollow(native) {
-      native.effect(() => {
-        const sidebar = native.sidebarRight
-        const sessionList = native.sessions.list
-        let disposed = false
-        let timer = null
-        let attempts = 0
-        let targetSessionId
-        let targetMode = 'reveal'
-        let lastMounted = sidebar.mounted.getSnapshot()
-        let mountedHadMonitor = monitorTabInSession(sidebar, lastMounted)
-        let follow = mountedHadMonitor
-
-        function monitorTabInSession(instance, sessionId) {
-          if (!sessionId) return false
-          try {
-            if (instance.tabsIn(sessionId).some(tab => tab.kind === TAB_KIND)) return true
-          } catch (_error) {
-            // tabsIn is empty before the Session store is adopted; the
-            // inventory below still carries saved membership.
-          }
-          try {
-            return instance.openTabs.getSnapshot().some(tab => (
-              tab.sessionId === sessionId && tab.kind === TAB_KIND
-            ))
-          } catch (_error) {
-            return false
-          }
-        }
-
-        function clearEnsureTimer() {
-          if (timer !== null) {
-            clearTimeout(timer)
-            timer = null
-          }
-          attempts = 0
-        }
-
-        function scheduleEnsure(mode) {
-          if (disposed || timer !== null || !follow) return
-          const sessionId = sidebar.mounted.getSnapshot()
-          if (!sessionId) return
-          targetSessionId = sessionId
-          targetMode = mode
-          attempts = 0
-          timer = setTimeout(attemptEnsure, 24)
-        }
-
-        function attemptEnsure() {
-          timer = null
-          if (disposed) return
-          const sessionId = sidebar.mounted.getSnapshot()
-          if (!sessionId || sessionId !== targetSessionId) return
-          let settled = false
-          try {
-            let tabs = sidebar.tabsIn(sessionId).filter(tab => tab.kind === TAB_KIND)
-            if (tabs.length === 0 && typeof sidebar.openTabIn === 'function') {
-              // openTabIn reaches a background Session only after its store is
-              // adopted. Until then it is a no-op; the retry loop below covers
-              // the adoption frame. Do not treat saved inventory membership as
-              // success here: a restored tab still needs its store to expand
-              // and focus it.
-              sidebar.openTabIn(sessionId, TAB_KIND)
-              tabs = sidebar.tabsIn(sessionId).filter(tab => tab.kind === TAB_KIND)
-            }
-            if (tabs.length === 0
-              && sidebar.mounted.getSnapshot() === sessionId
-              && typeof sidebar.openTab === 'function') {
-              try {
-                sidebar.openTab(TAB_KIND)
-              } catch (_error) {
-                // The on-screen store can still be arriving during the
-                // adoption frame; the next attempt will retry.
-              }
-              tabs = sidebar.tabsIn(sessionId).filter(tab => tab.kind === TAB_KIND)
-            }
-            if (tabs.length > 0) {
-              if (targetMode === 'reveal') {
-                if (!sidebar.isExpanded()) sidebar.toggleExpanded()
-                sidebar.focus(tabs[0].id)
-              }
-              settled = true
-            }
-          } catch (_error) {
-            settled = false
-          }
-          if (settled) return
-          attempts += 1
-          if (attempts < 90) timer = setTimeout(attemptEnsure, 16)
-        }
-
-        function handleMounted() {
-          const sessionId = sidebar.mounted.getSnapshot()
-          if (sessionId === lastMounted) return
-          lastMounted = sessionId
-          clearEnsureTimer()
-          if (!sessionId) {
-            mountedHadMonitor = false
-            return
-          }
-          mountedHadMonitor = monitorTabInSession(sidebar, sessionId)
-          if (mountedHadMonitor) follow = true
-          if (follow && countRunningSessions(sessionList.getSnapshot()) > 0) {
-            scheduleEnsure('reveal')
-          }
-        }
-
-        function handleInventory() {
-          const sessionId = sidebar.mounted.getSnapshot()
-          if (!sessionId) {
-            mountedHadMonitor = false
-            return
-          }
-          const present = monitorTabInSession(sidebar, sessionId)
-          if (present) {
-            mountedHadMonitor = true
-            follow = true
-            return
-          }
-          if (mountedHadMonitor) {
-            mountedHadMonitor = false
-            // An inventory gap during an adoption retry is transient. Outside
-            // that window, removal means the user closed the monitor page.
-            if (timer === null) {
-              follow = false
-              clearEnsureTimer()
-            }
-          }
-        }
-
-        function handleSessions() {
-          if (countRunningSessions(sessionList.getSnapshot()) === 0) return
-          const sessionId = sidebar.mounted.getSnapshot()
-          if (!sessionId || !follow) return
-          if (monitorTabInSession(sidebar, sessionId)) return
-          scheduleEnsure('open')
-        }
-
-        const offMounted = sidebar.mounted.subscribe(handleMounted)
-        const offInventory = sidebar.openTabs.subscribe(handleInventory)
-        const offSessions = sessionList.subscribe(handleSessions)
-        return () => {
-          disposed = true
-          clearEnsureTimer()
-          offMounted()
-          offInventory()
-          offSessions()
-        }
-      }, 'dsh-task-monitor: right-sidebar continuity')
-    }
-
-    // ---------------------------------------------------------------------
     // Apply.
     // ---------------------------------------------------------------------
 
@@ -1267,6 +1104,9 @@ window.__ModuleLoader__.load({
           locale: NS,
         }, components.MonitorTitle))
 
+        // Task activity never opens or reveals the sidebar. This header action
+        // is the only programmatic open path, and it runs only on a user
+        // click; the native guide opens the page through its own user click.
         const openMonitor = () => {
           try {
             sidebar.openTab(TAB_KIND)
@@ -1282,8 +1122,6 @@ window.__ModuleLoader__.load({
           locale: NS,
           inject: () => ({ openMonitor }),
         }, components.HeaderButton))
-
-        installMonitorFollow(native)
       })
     }
 

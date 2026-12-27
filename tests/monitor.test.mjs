@@ -70,6 +70,69 @@ test('module exposes the DSH client plugin contract', () => {
   assert.deepEqual(api.inject, ['slots', 'sessions', 'workspaces', 'locale', 'uiWorkspace'])
 })
 
+test('task activity does not open the monitor; the header click does', () => {
+  const opened = []
+  const registrations = []
+  let sessionSubscriptions = 0
+  const running = makeSessions([session('a', { running: true })])
+  const ctx = {
+    locale: { register: () => () => {} },
+    uiWorkspace: { openSession() {} },
+    effect: callback => {
+      callback()
+      return () => {}
+    },
+    inject(deps, callback) {
+      assert.deepEqual(deps, ['sidebarRight', 'sidebarRightTabs'])
+      callback({
+        locale: { bind: () => key => key },
+        effect(callback) {
+          callback()
+          return () => {}
+        },
+        sidebarRight: {
+          openTab(kind) {
+            opened.push(kind)
+          },
+        },
+        sidebarRightTabs: {
+          register(definition) {
+            return () => definition
+          },
+        },
+        sessions: {
+          list: {
+            getSnapshot: () => running,
+            subscribe() {
+              sessionSubscriptions += 1
+              return () => {}
+            },
+          },
+        },
+        slots: {
+          inject(_name, callback) {
+            callback()
+          },
+          register(options) {
+            registrations.push(options)
+            return () => {}
+          },
+        },
+      })
+    },
+  }
+
+  api.apply(ctx)
+  assert.equal(sessionSubscriptions, 0, 'task changes must not subscribe to automatic presentation')
+  assert.deepEqual(opened, [], 'applying the plugin must not open the monitor')
+
+  const header = registrations.find(options => options.name === 'conversation.session.header.actions')
+  assert.ok(header, 'header monitor action must be registered')
+  const { openMonitor } = header.inject()
+  openMonitor()
+  assert.deepEqual(opened, ['dsh-task-monitor'], 'the header click opens the monitor')
+})
+
 test('countRunningSessions counts only running Host snapshots and deduplicates ids', () => {
   const state = makeSessions([
     session('a', { running: true }),

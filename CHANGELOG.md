@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Made Simplified Chinese the default README (`README.md`); the English README now lives at `README.en.md`. Both keep a language switcher, and the release tarball packs the renamed file.
+- The task monitor now opens only after an explicit user click on the conversation-header monitor button or the right-sidebar guide entry. Starting or finishing tasks and switching conversations no longer open, focus, or expand the right sidebar; an already-open monitor page still updates its list live.
 
 ## [1.0.0] - 2026-12-26
 

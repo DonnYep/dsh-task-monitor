@@ -93,6 +93,11 @@ assert.match(client, /computeVirtualWindow/)
 assert.doesNotMatch(client, /@deepseek-ai\/dsh-client-ui-primitives/, 'must not import Client packages at runtime')
 assert.doesNotMatch(client, /document\.querySelector|document\.body\.append|createPortal/, 'must stay inside slot-owned React DOM')
 assert.doesNotMatch(client, /<iframe|src=["']https?:/i)
+assert.doesNotMatch(
+  client,
+  /installMonitorFollow|scheduleEnsure|openTabIn|sidebar(?:Right)?\.mounted|openTabs\.subscribe/,
+  'must not subscribe to task/session changes or open the right sidebar automatically',
+)
 
 // Run the real browser artifact factory and inspect its dictionaries and CSS.
 let captured

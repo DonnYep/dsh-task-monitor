@@ -16,14 +16,14 @@
 
 </div>
 
-`dsh-task-monitor` adds a native **Task monitor** page to the DSH right sidebar. It lists only sessions that are executing right now, groups them by workspace, and lets you jump straight to any of them. Open the page once from the right-sidebar guide or the monitor button beside a session title; after that, start a task and its row appears, finish it and the row disappears. No polling, no manual refresh, no network requests.
+`dsh-task-monitor` adds a native **Task monitor** page to the DSH right sidebar. It lists only sessions that are executing right now, groups them by workspace, and lets you jump straight to any of them. **The monitor opens only when you click it** — use the monitor button beside a session title or choose **Task monitor** in the right-sidebar guide. Starting or finishing tasks and switching conversations never expand the sidebar automatically. Once open, the list updates live: a session appears when it enters the running state and disappears when execution ends. No polling, no manual refresh, no network requests.
 
 ## Highlights
 
 - **Built for the right side** — a real DSH right-sidebar page with the host's own tab strip, fullscreen mode, and drag-to-resize handle. The width is remembered by DSH.
 - **Workspace → session hierarchy** — running sessions are grouped by DSH Workspace. If a session has no Workspace, the monitor falls back to the directory name and then to "Other".
-- **One-click jump** — click any running session row (or press Enter on it) to open that conversation. The monitor follows you across the jump while work is running.
-- **Automatic live rows, once opened** — open Task monitor once yourself (it does not auto-open before first use). After that, a session appears the moment DSH marks it as running and disappears when it is no longer running; while work is running the page also follows session switches. When nothing is running, it shows a quiet empty state.
+- **One-click jump** — click any running session row (or press Enter on it) to open that conversation. Jumping switches the current conversation; the monitor does not follow automatically, so click the monitor button again there if you want it open.
+- **Opened on demand, live once open** — the page appears only after your click; task changes update an already-open page and never expand the right sidebar by themselves. When nothing is running, it shows a quiet empty state.
 - **Virtualized list** — only the visible rows plus a small overscan are rendered. The footer reports `rendered / total rows`. The unit suite exercises a 10,000-row list and checks the render window at every scroll position.
 - **Original, theme-aware UI** — an original icon, light/dark-safe colors taken only from DSH's live alias tokens, localized copy, keyboard focus styles, reduced-motion support, and a running-count badge.
 - **Bilingual** — English and Simplified Chinese UI, README, plugin details, and screenshots. The UI follows DSH's language setting.
@@ -115,11 +115,11 @@ In DSH open **Plugins → Add plugin** and choose this project directory (or a p
 1. **Open the right sidebar.** In a conversation header, use the right-sidebar button. On first use the guide appears.
 2. **Open Task monitor.** Pick **Task monitor** in the guide, or click the small monitor icon beside the conversation title. The icon carries a live badge with the number of running sessions. The native tab chip uses the short label **Tasks** so it stays fully legible under the host's close control; the page heading, guide, and tooltip use the full name.
 3. **Watch the running work.** The page heading shows the number of workspaces and running sessions. Each workspace is a section with a count pill; each session row shows its title, a live status dot, and a sub-session tag when applicable.
-4. **Jump to a session.** Click a row. DSH selects that conversation, and the monitor stays open in the target session while work is running. It also follows you when you switch sessions from the left sidebar while a task is running.
+4. **Jump to a session.** Click a row. DSH selects that conversation. Switching conversations does not carry the monitor with it; use the monitor button or right-sidebar guide entry in the new conversation if you want to keep it open there.
 5. **Resize the area.** Drag the right sidebar's left edge — the native DSH resize handle. The page fills the right sidebar in normal or fullscreen presentation.
-6. **Let it update itself.** No refresh button is needed. When the last running session ends, its row is removed and the page shows **No tasks are running**. The tab itself remains available as a native right-sidebar page so the next task can appear in it immediately; it does not force itself open before you have ever opened it.
+6. **Let the open page update itself.** No refresh button is needed. When the last running session ends, its row is removed and the page shows **No tasks are running**. The tab stays open as a native right-sidebar page until you close it; it reopens only when you click an entry point again.
 
-> **Closing the tab matters.** If you explicitly close the Task monitor page, the monitor stops following session switches and task starts until you open it again. Collapsing the sidebar does not close the page.
+> **Only your click opens the monitor.** Starting or ending tasks and switching conversations never expand the sidebar or reopen the tab. Collapsing the sidebar does not close the page; expand it again to see the current list.
 
 ### How sessions are classified
 
@@ -137,7 +137,7 @@ Only the Host-owned `running === true` flag is used. Completed, idle, blank and 
 | Placement | Registered as a native right-sidebar tab type through `ctx.sidebarRightTabs.register` and the `sidebar.right.pane.tab` / `sidebar.right.pane.tab.title` slots |
 | Data | Read-only `ctx.sessions.list` (`SessionListState`) and `ctx.workspaces.list` (`WorkspaceSnapshot`) from the official Session/Workspace controllers |
 | Navigation | `ctx.uiWorkspace.openSession(sessionId)` — the same action as the workspace browser |
-| Continuity | `ctx.sidebarRight.mounted` and `ctx.sidebarRight.openTabs`; the page is re-opened/revealed in the target session while work is running, without fighting an explicit close |
+| Opening | User clicks only: the conversation-header monitor button (`openMonitor` → `ctx.sidebarRight.openTab(TAB_KIND)`) or the right-sidebar guide entry. The plugin does not subscribe to task/session changes to auto-open or reveal the sidebar |
 | Virtual list | Fixed row heights, prefix offsets, binary-searched visible range, 6-row overscan, rAF-throttled scroll updates, `ResizeObserver` for viewport height |
 | Theme | Every color is a `--dsw-alias-*` token; all selectors are prefixed `dtm-`; styles live in a component-local `<style>` and unmount with the component |
 
@@ -147,7 +147,7 @@ The browser module is a single file ([`client.js`](client.js)) in the DSH module
 
 ## Compatibility and limits
 
-- Tested on DSH Desktop/Web **0.3.0-rc.5**, Chromium 159, Windows, in Chinese and English, with multiple concurrent running sessions.
+- Tested on DSH Desktop/Web **0.3.0-rc.5**, Chromium 159, Windows, in Chinese and English, with multiple concurrent running sessions. The manual-open constraint is covered by an automated regression test: applying the plugin subscribes to no task changes and opens nothing; only invoking the registered header action opens the monitor.
 - The right sidebar is a DSH seat: when DSH shows no sidebar (no selected session, hero screen, or a global panel such as Plugins), the monitor cannot be visible there. Returning to a conversation restores the native layout.
 - The monitor does not display idle sessions, task history, token counts, or cancel controls. It is a live view, not a session manager.
 - Task monitor is a right-sidebar page, not a replacement for the shipped sidebar. It cannot take over another tab's layout. Other tabs, splits, fullscreen, and the width preference remain managed by DSH.
